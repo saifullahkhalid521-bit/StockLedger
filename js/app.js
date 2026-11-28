@@ -46,7 +46,9 @@ const App = (function() {
 
             // Transactions
             txnIndividualFilter: document.getElementById('txn-individual-filter'),
+            txnStockFilter: document.getElementById('txn-stock-filter'),
             txnTypeFilter: document.getElementById('txn-type-filter'),
+            txnDateFilter: document.getElementById('txn-date-filter'),
             transactionsTable: document.getElementById('transactions-table'),
 
             // Modals
@@ -101,7 +103,28 @@ const App = (function() {
             confirmModalClose: document.getElementById('confirm-modal-close'),
             confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
             confirmOkBtn: document.getElementById('confirm-ok-btn'),
-            confirmMessage: document.getElementById('confirm-message')
+            confirmMessage: document.getElementById('confirm-message'),
+
+            // Edit Transaction Modal
+            editTxnModal: document.getElementById('edit-txn-modal'),
+            editTxnForm: document.getElementById('edit-txn-form'),
+            editTxnModalClose: document.getElementById('edit-txn-modal-close'),
+            editTxnCancelBtn: document.getElementById('edit-txn-cancel-btn'),
+            editTxnId: document.getElementById('edit-txn-id'),
+            editTxnType: document.getElementById('edit-txn-type'),
+            editTxnOriginalQuantity: document.getElementById('edit-txn-original-quantity'),
+            editTxnOriginalPrice: document.getElementById('edit-txn-original-price'),
+            editTxnOriginalCharges: document.getElementById('edit-txn-original-charges'),
+            editTxnIndividualId: document.getElementById('edit-txn-individual-id'),
+            editTxnSymbol: document.getElementById('edit-txn-symbol'),
+            editTxnStockName: document.getElementById('edit-txn-stock-name'),
+            editTxnTypeDisplay: document.getElementById('edit-txn-type-display'),
+            editTxnIndividualDisplay: document.getElementById('edit-txn-individual-display'),
+            editTxnStockDisplay: document.getElementById('edit-txn-stock-display'),
+            editTxnQuantity: document.getElementById('edit-txn-quantity'),
+            editTxnPrice: document.getElementById('edit-txn-price'),
+            editTxnDate: document.getElementById('edit-txn-date'),
+            editTxnCharges: document.getElementById('edit-txn-charges')
         };
     }
 
@@ -143,10 +166,23 @@ const App = (function() {
         elements.confirmCancelBtn.addEventListener('click', () => closeModal(elements.confirmModal));
         elements.confirmOkBtn.addEventListener('click', handleConfirm);
 
+        // Edit Transaction modal
+        elements.editTxnModalClose.addEventListener('click', () => closeModal(elements.editTxnModal));
+        elements.editTxnCancelBtn.addEventListener('click', () => closeModal(elements.editTxnModal));
+        elements.editTxnForm.addEventListener('submit', handleEditTransactionSubmit);
+
+        // Export/Import buttons
+        document.getElementById('export-data-btn').addEventListener('click', handleExportData);
+        document.getElementById('import-data-btn').addEventListener('click', handleImportData);
+        document.getElementById('export-csv-btn').addEventListener('click', handleExportCSV);
+        document.getElementById('import-file-input').addEventListener('change', handleImportFile);
+
         // Filters
         elements.individualFilter.addEventListener('change', renderHoldingsTable);
         elements.txnIndividualFilter.addEventListener('change', renderTransactionsTable);
+        elements.txnStockFilter.addEventListener('change', renderTransactionsTable);
         elements.txnTypeFilter.addEventListener('change', renderTransactionsTable);
+        elements.txnDateFilter.addEventListener('change', renderTransactionsTable);
 
         // Close modals on overlay click
         document.querySelectorAll('.modal-overlay').forEach(overlay => {
@@ -477,7 +513,9 @@ const App = (function() {
 
     function renderTransactionsTable() {
         const filterIndividualId = elements.txnIndividualFilter.value;
+        const filterStockSymbol = elements.txnStockFilter.value;
         const filterType = elements.txnTypeFilter.value;
+        const filterDate = elements.txnDateFilter.value;
 
         let transactions = DataManager.getAllTransactions();
 
@@ -485,8 +523,16 @@ const App = (function() {
             transactions = transactions.filter(t => t.individualId === filterIndividualId);
         }
 
+        if (filterStockSymbol !== 'all') {
+            transactions = transactions.filter(t => t.symbol === filterStockSymbol);
+        }
+
         if (filterType !== 'all') {
             transactions = transactions.filter(t => t.type === filterType);
+        }
+
+        if (filterDate) {
+            transactions = transactions.filter(t => t.date === filterDate);
         }
 
         const tbody = elements.transactionsTable.querySelector('tbody');
@@ -513,6 +559,7 @@ const App = (function() {
                     <td>${DataManager.formatCurrency(txn.charges)}</td>
                     <td>${DataManager.formatCurrency(txn.total)}</td>
                     <td class="actions-cell">
+                        <button class="btn btn-icon btn-sm edit-txn-btn" title="Edit" data-id="${txn.id}">✏️</button>
                         <button class="btn btn-icon btn-sm delete-txn-btn" title="Delete" data-id="${txn.id}">🗑️</button>
                     </td>
                 </tr>
@@ -520,6 +567,13 @@ const App = (function() {
         }).join('');
 
         // Add event listeners
+        tbody.querySelectorAll('.edit-txn-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEditTransactionModal(btn.dataset.id);
+            });
+        });
+
         tbody.querySelectorAll('.delete-txn-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -534,6 +588,7 @@ const App = (function() {
 
     function updateFilterOptions() {
         const profiles = DataManager.getAllProfiles();
+        const allSymbols = [...new Set(DataManager.getAllTransactions().map(t => t.symbol))].sort();
 
         // Update individual filter for holdings
         const currentIndividual = elements.individualFilter.value;
@@ -544,6 +599,11 @@ const App = (function() {
         const currentTxnIndividual = elements.txnIndividualFilter.value;
         elements.txnIndividualFilter.innerHTML = '<option value="all">All Individuals</option>' +
             profiles.map(p => `<option value="${p.id}" ${p.id === currentTxnIndividual ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+
+        // Update stock filter for transactions
+        const currentTxnStock = elements.txnStockFilter.value;
+        elements.txnStockFilter.innerHTML = '<option value="all">All Stocks</option>' +
+            allSymbols.map(s => `<option value="${s}" ${s === currentTxnStock ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
 
         // Update purchase modal individual select
         const currentPurchaseIndividual = elements.purchaseIndividual.value;
@@ -851,6 +911,149 @@ const App = (function() {
         }
     }
 
+    // Edit Transaction Modal
+    function openEditTransactionModal(txnId) {
+        const txn = DataManager.getTransactionById(txnId);
+        if (!txn) return;
+
+        const profile = DataManager.getProfileById(txn.individualId);
+
+        elements.editTxnId.value = txn.id;
+        elements.editTxnType.value = txn.type;
+        elements.editTxnOriginalQuantity.value = txn.quantity;
+        elements.editTxnOriginalPrice.value = txn.price;
+        elements.editTxnOriginalCharges.value = txn.charges;
+        elements.editTxnIndividualId.value = txn.individualId;
+        elements.editTxnSymbol.value = txn.symbol;
+        elements.editTxnStockName.value = txn.stockName;
+
+        elements.editTxnTypeDisplay.value = txn.type === 'buy' ? 'Buy' : 'Sell';
+        elements.editTxnIndividualDisplay.value = profile?.name || 'Unknown';
+        elements.editTxnStockDisplay.value = `${txn.stockName} (${txn.symbol})`;
+        elements.editTxnQuantity.value = txn.quantity;
+        elements.editTxnPrice.value = txn.price;
+        elements.editTxnDate.value = txn.date;
+        elements.editTxnCharges.value = txn.charges;
+
+        openModal(elements.editTxnModal);
+    }
+
+    function handleEditTransactionSubmit(e) {
+        e.preventDefault();
+
+        const txnId = elements.editTxnId.value;
+        const originalQuantity = parseFloat(elements.editTxnOriginalQuantity.value);
+        const originalPrice = parseFloat(elements.editTxnOriginalPrice.value);
+        const originalCharges = parseFloat(elements.editTxnOriginalCharges.value);
+        const originalType = elements.editTxnType.value;
+
+        const newQuantity = parseFloat(elements.editTxnQuantity.value);
+        const newPrice = parseFloat(elements.editTxnPrice.value);
+        const newCharges = parseFloat(elements.editTxnCharges.value) || 0;
+        const newDate = elements.editTxnDate.value;
+
+        if (!txnId) {
+            showToast('Invalid transaction', 'error');
+            return;
+        }
+        if (!newQuantity || newQuantity <= 0) {
+            showToast('Valid quantity is required', 'error');
+            return;
+        }
+        if (!newPrice || newPrice <= 0) {
+            showToast('Valid price is required', 'error');
+            return;
+        }
+        if (!newDate) {
+            showToast('Date is required', 'error');
+            return;
+        }
+
+        try {
+            // Get the holding for this transaction
+            const holding = DataManager.getHoldingByIndividualAndSymbol(
+                elements.editTxnIndividualId.value,
+                elements.editTxnSymbol.value
+            );
+
+            // Reverse the original transaction effect on holding
+            if (holding) {
+                if (originalType === 'buy') {
+                    // Original was a buy - reduce holding by original quantity
+                    if (originalQuantity >= holding.quantity) {
+                        // This would delete the holding, but we'll re-add with new values
+                        DataManager.deleteHolding(holding.id);
+                    } else {
+                        DataManager.reduceHolding(holding.id, originalQuantity);
+                    }
+                } else {
+                    // Original was a sell - add back the sold quantity
+                    DataManager.addToHolding(holding.id, originalQuantity, originalPrice, originalCharges);
+                }
+            }
+
+            // Update the transaction
+            DataManager.updateTransaction(txnId, {
+                quantity: newQuantity,
+                price: newPrice,
+                charges: newCharges,
+                date: newDate
+            });
+
+            // Apply the new transaction effect on holding
+            const updatedHolding = DataManager.getHoldingByIndividualAndSymbol(
+                elements.editTxnIndividualId.value,
+                elements.editTxnSymbol.value
+            );
+
+            if (updatedHolding) {
+                if (originalType === 'buy') {
+                    // Re-apply as buy with new values
+                    DataManager.addToHolding(updatedHolding.id, newQuantity, newPrice, newCharges);
+                } else {
+                    // Re-apply as sell with new values
+                    DataManager.createTransaction({
+                        type: 'sell',
+                        individualId: elements.editTxnIndividualId.value,
+                        stockName: elements.editTxnStockName.value,
+                        symbol: elements.editTxnSymbol.value,
+                        quantity: newQuantity,
+                        price: newPrice,
+                        charges: newCharges,
+                        date: newDate
+                    });
+                    if (newQuantity === updatedHolding.quantity) {
+                        DataManager.deleteHolding(updatedHolding.id);
+                    } else {
+                        DataManager.reduceHolding(updatedHolding.id, newQuantity);
+                    }
+                }
+            } else {
+                // No holding exists, create new one if it's a buy
+                if (originalType === 'buy') {
+                    DataManager.createHolding({
+                        individualId: elements.editTxnIndividualId.value,
+                        stockName: elements.editTxnStockName.value,
+                        symbol: elements.editTxnSymbol.value,
+                        quantity: newQuantity,
+                        price: newPrice,
+                        charges: newCharges,
+                        date: newDate
+                    });
+                }
+            }
+
+            showToast('Transaction updated successfully', 'success');
+            closeModal(elements.editTxnModal);
+            renderHoldingsTable();
+            renderTransactionsTable();
+            renderDashboard();
+            renderProfiles();
+        } catch (error) {
+            showToast('Error updating transaction: ' + error.message, 'error');
+        }
+    }
+
     // Confirm Modal
     function showConfirm(message, callback) {
         elements.confirmMessage.textContent = message;
@@ -968,6 +1171,91 @@ const App = (function() {
             toast.style.animation = 'slideIn 0.3s ease reverse';
             setTimeout(() => toast.remove(), 300);
         }, 3000);
+    }
+
+    // ========================================
+    // Export/Import Functions
+    // ========================================
+
+    function handleExportData() {
+        const jsonData = DataManager.exportData();
+        const blob = new Blob([jsonData], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `stockledger-backup-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Data exported successfully', 'success');
+    }
+
+    function handleImportData() {
+        document.getElementById('import-file-input').click();
+    }
+
+    function handleImportFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            try {
+                const success = DataManager.importData(event.target.result);
+                if (success) {
+                    showToast('Data imported successfully', 'success');
+                    updateFilterOptions();
+                    renderProfiles();
+                    renderHoldingsTable();
+                    renderTransactionsTable();
+                    renderDashboard();
+                } else {
+                    showToast('Invalid data format', 'error');
+                }
+            } catch (error) {
+                showToast('Error importing data: ' + error.message, 'error');
+            }
+            // Reset file input
+            e.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function handleExportCSV() {
+        const transactions = DataManager.getAllTransactions();
+        if (transactions.length === 0) {
+            showToast('No transactions to export', 'warning');
+            return;
+        }
+
+        const headers = ['Date', 'Type', 'Individual', 'Stock Name', 'Symbol', 'Quantity', 'Price', 'Charges', 'Total'];
+        const rows = transactions.map(txn => {
+            const profile = DataManager.getProfileById(txn.individualId);
+            return [
+                txn.date,
+                txn.type === 'buy' ? 'Buy' : 'Sell',
+                profile?.name || 'Unknown',
+                txn.stockName,
+                txn.symbol,
+                txn.quantity,
+                txn.price,
+                txn.charges,
+                txn.total
+            ];
+        });
+
+        const csvContent = [headers.join(','), ...rows.map(r => r.map(v => `"${v}"`).join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `stockledger-transactions-${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV exported successfully', 'success');
     }
 
     // ========================================

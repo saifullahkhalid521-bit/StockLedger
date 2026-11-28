@@ -224,6 +224,13 @@ img {
     color: var(--color-text);
 }
 
+.section-actions {
+    margin-bottom: var(--spacing-sm);
+    display: flex;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
 /* Footer */
 .footer {
     padding: var(--spacing-lg) var(--spacing-md);
