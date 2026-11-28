@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockLedger - Personal Stock Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header/Navigation -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="app-title">StockLedger</h1>
+                <nav class="main-nav">
+                    <ul class="nav-list">
+                        <li><a href="#dashboard" class="nav-link active" data-section="dashboard">Dashboard</a></li>
+                        <li><a href="#profiles" class="nav-link" data-section="profiles">Individuals</a></li>
+                        <li><a href="#holdings" class="nav-link" data-section="holdings">Holdings</a></li>
+                        <li><a href="#transactions" class="nav-link" data-section="transactions">Transactions</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <h2>Dashboard</h2>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-individuals">0</span>
+                            <span class="stat-label">Total Individuals</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-invested">₹0.00</span>
+                            <span class="stat-label">Total Invested</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-portfolio-value">₹0.00</span>
+                            <span class="stat-label">Portfolio Value</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <span class="stat-value profit" id="total-unrealized-pl">₹0.00</span>
+                            <span class="stat-label">Unrealized P/L</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-sections">
+                    <div class="card">
+                        <h3>Individual Summaries</h3>
+                        <div id="individual-summaries" class="summary-list">
+                            <p class="empty-state">No individuals added yet. <a href="#profiles" data-section="profiles">Add your first individual</a></p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Combined Holdings</h3>
+                        <div id="combined-holdings" class="summary-list">
+                            <p class="empty-state">No holdings yet. <a href="#holdings" data-section="holdings">Record your first purchase</a></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profiles Section -->
+            <section id="profiles" class="content-section">
+                <div class="section-header">
+                    <h2>Individual Profiles</h2>
+                    <button class="btn btn-primary" id="add-profile-btn">Add Individual</button>
+                </div>
+                <div id="profiles-list" class="profiles-grid">
+                    <p class="empty-state">No individuals added yet. Click "Add Individual" to create your first profile.</p>
+                </div>
+            </section>
+
+            <!-- Holdings Section -->
+            <section id="holdings" class="content-section">
+                <div class="section-header">
+                    <h2>Stock Holdings</h2>
+                    <button class="btn btn-primary" id="add-purchase-btn">Record Purchase</button>
+                </div>
+                <div class="filter-bar">
+                    <select id="individual-filter" class="filter-select">
+                        <option value="all">All Individuals</option>
+                    </select>
+                </div>
+                <div id="holdings-table-container" class="table-container">
+                    <table class="data-table" id="holdings-table">
+                        <thead>
+                            <tr>
+                                <th>Individual</th>
+                                <th>Stock</th>
+                                <th>Symbol</th>
+                                <th>Quantity</th>
+                                <th>Avg. Price</th>
+                                <th>Invested</th>
+                                <th>Current Price</th>
+                                <th>Current Value</th>
+                                <th>Unrealized P/L</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="empty-row">
+                                <td colspan="10">No holdings recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Transactions Section -->
+            <section id="transactions" class="content-section">
+                <div class="section-header">
+                    <h2>Transaction History</h2>
+                </div>
+                <div class="filter-bar">
+                    <select id="txn-individual-filter" class="filter-select">
+                        <option value="all">All Individuals</option>
+                    </select>
+                    <select id="txn-type-filter" class="filter-select">
+                        <option value="all">All Types</option>
+                        <option value="buy">Buy</option>
+                        <option value="sell">Sell</option>
+                    </select>
+                </div>
+                <div id="transactions-table-container" class="table-container">
+                    <table class="data-table" id="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Individual</th>
+                                <th>Stock</th>
+                                <th>Symbol</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Charges</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="empty-row">
+                                <td colspan="10">No transactions recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>StockLedger v0.1.0 - Personal Stock Management</p>
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="profile-modal-title">Add Individual</h3>
+                <button class="modal-close" id="profile-modal-close">&times;</button>
+            </div>
+            <form id="profile-form" class="modal-body">
+                <input type="hidden" id="profile-id">
+                <div class="form-group">
+                    <label for="profile-name">Name *</label>
+                    <input type="text" id="profile-name" required placeholder="Enter individual's name">
+                </div>
+                <div class="form-group">
+                    <label for="profile-email">Email</label>
+                    <input type="email" id="profile-email" placeholder="Enter email (optional)">
+                </div>
+                <div class="form-group">
+                    <label for="profile-phone">Phone</label>
+                    <input type="tel" id="profile-phone" placeholder="Enter phone (optional)">
+                </div>
+                <div class="form-group">
+                    <label for="profile-notes">Notes</label>
+                    <textarea id="profile-notes" rows="3" placeholder="Any notes (optional)"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="profile-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="purchase-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="purchase-modal-title">Record Stock Purchase</h3>
+                <button class="modal-close" id="purchase-modal-close">&times;</button>
+            </div>
+            <form id="purchase-form" class="modal-body">
+                <input type="hidden" id="purchase-id">
+                <div class="form-group">
+                    <label for="purchase-individual">Individual *</label>
+                    <select id="purchase-individual" required>
+                        <option value="">Select individual</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="purchase-stock-name">Stock Name *</label>
+                        <input type="text" id="purchase-stock-name" required placeholder="e.g., Reliance Industries">
+                    </div>
+                    <div class="form-group">
+                        <label for="purchase-stock-symbol">Symbol *</label>
+                        <input type="text" id="purchase-stock-symbol" required placeholder="e.g., RELIANCE">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="purchase-quantity">Quantity *</label>
+                        <input type="number" id="purchase-quantity" required min="1" step="1" placeholder="Number of shares">
+                    </div>
+                    <div class="form-group">
+                        <label for="purchase-price">Purchase Price *</label>
+                        <input type="number" id="purchase-price" required min="0.01" step="0.01" placeholder="Price per share">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="purchase-date">Date *</label>
+                        <input type="date" id="purchase-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="purchase-charges">Charges</label>
+                        <input type="number" id="purchase-charges" min="0" step="0.01" placeholder="Transaction charges" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="purchase-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Record Purchase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="sell-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Record Stock Sale</h3>
+                <button class="modal-close" id="sell-modal-close">&times;</button>
+            </div>
+            <form id="sell-form" class="modal-body">
+                <input type="hidden" id="sell-holding-id">
+                <input type="hidden" id="sell-individual-id">
+                <input type="hidden" id="sell-stock-symbol">
+                <div class="form-group">
+                    <label>Stock</label>
+                    <input type="text" id="sell-stock-display" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Available Quantity</label>
+                    <input type="text" id="sell-available-qty" readonly>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sell-quantity">Quantity to Sell *</label>
+                        <input type="number" id="sell-quantity" required min="1" step="1" placeholder="Number of shares to sell">
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-price">Selling Price *</label>
+                        <input type="number" id="sell-price" required min="0.01" step="0.01" placeholder="Price per share">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sell-date">Date *</label>
+                        <input type="date" id="sell-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-charges">Charges</label>
+                        <input type="number" id="sell-charges" min="0" step="0.01" placeholder="Transaction charges" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="sell-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Record Sale</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="price-modal">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h3>Update Current Price</h3>
+                <button class="modal-close" id="price-modal-close">&times;</button>
+            </div>
+            <form id="price-form" class="modal-body">
+                <input type="hidden" id="price-holding-id">
+                <div class="form-group">
+                    <label>Stock</label>
+                    <input type="text" id="price-stock-display" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="price-current">Current Price *</label>
+                    <input type="number" id="price-current" required min="0.01" step="0.01" placeholder="Enter current market price">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="price-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Price</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h3>Confirm Action</h3>
+                <button class="modal-close" id="confirm-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
