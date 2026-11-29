@@ -225,7 +225,6 @@ img {
 }
 
 .section-actions {
-    margin-bottom: var(--spacing-sm);
     display: flex;
     gap: var(--spacing-sm);
     flex-wrap: wrap;
