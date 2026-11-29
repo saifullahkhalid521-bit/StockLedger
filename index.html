@@ -12,7 +12,7 @@
         <header class="header">
             <div class="header-content">
                 <h1 class="app-title">StockLedger</h1>
-                <nav class="main-nav">
+                <nav class="main-nav" id="main-nav" aria-label="Main navigation">
                     <ul class="nav-list">
                         <li><a href="#dashboard" class="nav-link active" data-section="dashboard">Dashboard</a></li>
                         <li><a href="#profiles" class="nav-link" data-section="profiles">Individuals</a></li>
@@ -20,6 +20,11 @@
                         <li><a href="#transactions" class="nav-link" data-section="transactions">Transactions</a></li>
                     </ul>
                 </nav>
+                <button class="hamburger" id="hamburger" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
             </div>
         </header>
 
