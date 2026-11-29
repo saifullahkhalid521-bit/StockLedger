@@ -18,6 +18,7 @@ const App = (function() {
         loadInitialData();
         renderCurrentSection();
         setupDefaultDate();
+        initHamburger();
     }
 
     // Cache DOM elements
@@ -632,6 +633,50 @@ const App = (function() {
 
     function closeAllModals() {
         document.querySelectorAll('.modal-overlay').forEach(modal => closeModal(modal));
+    }
+
+    // Initialize the responsive navigation menu
+    function initHamburger() {
+        const hamburger = document.getElementById('hamburger');
+        const mainNav = document.getElementById('main-nav');
+        if (!hamburger || !mainNav) return;
+
+        const setMenuOpen = (isOpen) => {
+            mainNav.classList.toggle('active', isOpen);
+            hamburger.classList.toggle('active', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            hamburger.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
+        };
+
+        hamburger.addEventListener('click', () => {
+            setMenuOpen(!mainNav.classList.contains('active'));
+        });
+
+        // Close the drawer after navigation so the selected page is visible.
+        mainNav.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        // Allow dismissal by tapping outside the drawer or pressing Escape.
+        document.addEventListener('click', (event) => {
+            if (mainNav.classList.contains('active') &&
+                !mainNav.contains(event.target) &&
+                !hamburger.contains(event.target)) {
+                setMenuOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && mainNav.classList.contains('active')) {
+                setMenuOpen(false);
+                hamburger.focus();
+            }
+        });
+
+        // Ensure the desktop navigation isn't left in its mobile drawer state.
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1024) setMenuOpen(false);
+        });
     }
 
     // Profile Modal
