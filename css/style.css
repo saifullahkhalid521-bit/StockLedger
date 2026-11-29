@@ -669,6 +669,153 @@ img {
 }
 
 /* ========================================
+   Individual Profile Card
+   ======================================== */
+
+.profile-card {
+    background-color: var(--color-white);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 1px 3px var(--color-shadow);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.profile-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--color-shadow);
+}
+
+.profile-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-name {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+}
+
+.profile-actions {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.profile-actions .btn-icon {
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-light);
+    opacity: 0.7;
+    transition: all var(--transition-fast);
+}
+
+.profile-actions .btn-icon:hover {
+    background-color: var(--color-rose);
+    color: var(--color-text);
+    opacity: 1;
+}
+
+.profile-info {
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    line-height: 1.6;
+}
+
+.profile-info .fa-envelope,
+.profile-info .fa-phone {
+    width: 16px;
+    margin-right: var(--spacing-xs);
+    text-align: center;
+}
+
+.profile-info span {
+    display: block;
+}
+
+.profile-stats {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+    flex-grow: 1;
+}
+
+.profile-stats > div {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: var(--spacing-sm);
+}
+
+.profile-stat-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-xxs);
+    font-weight: 500;
+}
+
+.profile-stat-value {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+    line-height: 1.3;
+}
+
+.profile-stat-value.profit {
+    color: var(--color-success);
+}
+
+.profile-stat-value.loss {
+    color: var(--color-danger);
+}
+
+/* Responsive: financial metrics layout */
+@media (min-width: 769px) {
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: var(--spacing-sm);
+    }
+
+    .profile-stat-label {
+        font-size: var(--font-size-xs);
+        margin-bottom: 2px;
+    }
+
+    .profile-stat-value {
+        font-size: var(--font-size-sm);
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-stats {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-md);
+    }
+
+    .profile-stat-label {
+        text-align: center;
+        margin-bottom: var(--spacing-xs);
+        font-size: var(--font-size-xs);
+    }
+
+    .profile-stat-value {
+        text-align: center;
+        font-size: var(--font-size-base);
+    }
+}
+
+/* ========================================
    Modals
    ======================================== */
 
