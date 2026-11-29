@@ -365,8 +365,12 @@ const App = (function() {
                     <div class="profile-card-header">
                         <h4 class="profile-name">${escapeHtml(profile.name)}</h4>
                         <div class="profile-actions">
-                            <button class="btn btn-icon btn-sm edit-profile-btn" title="Edit" data-id="${profile.id}">✏️</button>
-                            <button class="btn btn-icon btn-sm delete-profile-btn" title="Delete" data-id="${profile.id}">🗑️</button>
+                            <button class="btn btn-icon btn-sm edit-profile-btn" title="Edit" data-id="${profile.id}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm delete-profile-btn" title="Delete" data-id="${profile.id}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </div>
                     </div>
                     ${profile.email ? `<div class="profile-info">📧 ${escapeHtml(profile.email)}</div>` : ''}
@@ -464,9 +468,15 @@ const App = (function() {
                     <td>${DataManager.formatCurrency(currentValue)}</td>
                     <td class="${plClass}">${plSign}${DataManager.formatCurrency(unrealizedPL)}</td>
                     <td class="actions-cell">
-                        <button class="btn btn-icon btn-sm update-price-btn" title="Update Price" data-id="${holding.id}">💲</button>
-                        <button class="btn btn-icon btn-sm sell-btn" title="Sell" data-id="${holding.id}">📤</button>
-                        <button class="btn btn-icon btn-sm delete-holding-btn" title="Delete" data-id="${holding.id}">🗑️</button>
+                        <button class="btn btn-icon btn-sm update-price-btn" title="Update Price" data-id="${holding.id}">
+                            <i class="fa-solid fa-tags"></i>
+                        </button>
+                        <button class="btn btn-icon btn-sm sell-btn" title="Sell" data-id="${holding.id}">
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </button>
+                        <button class="btn btn-icon btn-sm delete-holding-btn" title="Delete" data-id="${holding.id}">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
                     </td>
                 </tr>
             `;
@@ -560,8 +570,12 @@ const App = (function() {
                     <td>${DataManager.formatCurrency(txn.charges)}</td>
                     <td>${DataManager.formatCurrency(txn.total)}</td>
                     <td class="actions-cell">
-                        <button class="btn btn-icon btn-sm edit-txn-btn" title="Edit" data-id="${txn.id}">✏️</button>
-                        <button class="btn btn-icon btn-sm delete-txn-btn" title="Delete" data-id="${txn.id}">🗑️</button>
+                        <button class="btn btn-icon btn-sm edit-txn-btn" title="Edit" data-id="${txn.id}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        <button class="btn btn-icon btn-sm delete-txn-btn" title="Delete" data-id="${txn.id}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                     </td>
                 </tr>
             `;
