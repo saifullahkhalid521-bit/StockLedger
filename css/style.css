@@ -389,6 +389,34 @@ img {
     border-radius: var(--radius-sm);
 }
 
+.btn-icon .icon {
+    display: block;
+    width: 1.1em;
+    height: 1.1em;
+    flex: 0 0 auto;
+}
+
+.actions-cell {
+    white-space: nowrap;
+}
+
+.actions-cell .btn-icon {
+    width: 2rem;
+    height: 2rem;
+    margin: 0 2px;
+    color: var(--color-text);
+    vertical-align: middle;
+}
+
+.actions-cell .btn-icon:hover {
+    background-color: var(--color-rose);
+}
+
+.btn-icon:focus-visible {
+    outline: 2px solid var(--color-sage);
+    outline-offset: 2px;
+}
+
 .btn-icon:hover {
     background-color: var(--color-rose);
 }

@@ -11,14 +11,25 @@ const App = (function() {
     let currentSection = 'dashboard';
     let confirmCallback = null;
 
+    // Inline SVG icons. These render without a CDN or icon font, so the action
+    // buttons stay visible offline and when the Font Awesome request fails.
+    const ICONS = {
+        edit: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+        delete: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
+        tag: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/></svg>',
+        sell: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>'
+    };
+
+
     // Initialize the application
     function init() {
         cacheElements();
+        // Wire mobile navigation immediately, before other page setup can fail.
+        initHamburger();
         bindEvents();
         loadInitialData();
         renderCurrentSection();
         setupDefaultDate();
-        initHamburger();
     }
 
     // Cache DOM elements
@@ -100,6 +111,18 @@ const App = (function() {
             priceStockDisplay: document.getElementById('price-stock-display'),
             priceCurrent: document.getElementById('price-current'),
 
+            editHoldingModal: document.getElementById('edit-holding-modal'),
+            editHoldingModalClose: document.getElementById('edit-holding-modal-close'),
+            editHoldingCancelBtn: document.getElementById('edit-holding-cancel-btn'),
+            editHoldingForm: document.getElementById('edit-holding-form'),
+            editHoldingId: document.getElementById('edit-holding-id'),
+            editStockSymbol: document.getElementById('edit-stock-display'),
+            editStockDisplay: document.getElementById('edit-stock-display'),
+            editQuantity: document.getElementById('edit-quantity'),
+            editPrice: document.getElementById('edit-price'),
+            editCharges: document.getElementById('edit-charges'),
+            editIndividual: document.getElementById('edit-individual'),
+
             confirmModal: document.getElementById('confirm-modal'),
             confirmModalClose: document.getElementById('confirm-modal-close'),
             confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
@@ -166,6 +189,11 @@ const App = (function() {
         elements.confirmModalClose.addEventListener('click', () => closeModal(elements.confirmModal));
         elements.confirmCancelBtn.addEventListener('click', () => closeModal(elements.confirmModal));
         elements.confirmOkBtn.addEventListener('click', handleConfirm);
+
+        // Edit Holding modal
+        elements.editHoldingModalClose.addEventListener('click', () => closeModal(elements.editHoldingModal));
+        elements.editHoldingCancelBtn.addEventListener('click', () => closeModal(elements.editHoldingModal));
+        elements.editHoldingForm.addEventListener('submit', handleEditHoldingSubmit);
 
         // Edit Transaction modal
         elements.editTxnModalClose.addEventListener('click', () => closeModal(elements.editTxnModal));
@@ -366,10 +394,10 @@ const App = (function() {
                         <h4 class="profile-name">${escapeHtml(profile.name)}</h4>
                         <div class="profile-actions">
                             <button class="btn btn-icon btn-sm edit-profile-btn" title="Edit" data-id="${profile.id}">
-                                <i class="fa-solid fa-pen"></i>
+                                ${ICONS.edit}
                             </button>
                             <button class="btn btn-icon btn-sm delete-profile-btn" title="Delete" data-id="${profile.id}">
-                                <i class="fa-solid fa-trash"></i>
+                                ${ICONS.delete}
                             </button>
                         </div>
                     </div>
@@ -469,13 +497,16 @@ const App = (function() {
                     <td class="${plClass}">${plSign}${DataManager.formatCurrency(unrealizedPL)}</td>
                     <td class="actions-cell">
                         <button class="btn btn-icon btn-sm update-price-btn" title="Update Price" data-id="${holding.id}">
-                            <i class="fa-solid fa-tags"></i>
+                            ${ICONS.tag}
                         </button>
                         <button class="btn btn-icon btn-sm sell-btn" title="Sell" data-id="${holding.id}">
-                            <i class="fa-solid fa-arrow-down"></i>
+                            ${ICONS.sell}
                         </button>
                         <button class="btn btn-icon btn-sm delete-holding-btn" title="Delete" data-id="${holding.id}">
-                            <i class="fa-solid fa-trash"></i>
+                            ${ICONS.delete}
+                        </button>
+                        <button class="btn btn-icon btn-sm edit-holding-btn" title="Edit" data-id="${holding.id}">
+                            ${ICONS.edit}
                         </button>
                     </td>
                 </tr>
@@ -501,6 +532,13 @@ const App = (function() {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 confirmDeleteHolding(btn.dataset.id);
+            });
+        });
+
+        tbody.querySelectorAll('.edit-holding-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEditHoldingModal(btn.dataset.id);
             });
         });
 
@@ -571,10 +609,10 @@ const App = (function() {
                     <td>${DataManager.formatCurrency(txn.total)}</td>
                     <td class="actions-cell">
                         <button class="btn btn-icon btn-sm edit-txn-btn" title="Edit" data-id="${txn.id}">
-                                <i class="fa-solid fa-pen"></i>
+                                ${ICONS.edit}
                             </button>
                         <button class="btn btn-icon btn-sm delete-txn-btn" title="Delete" data-id="${txn.id}">
-                                <i class="fa-solid fa-trash"></i>
+                                ${ICONS.delete}
                             </button>
                     </td>
                 </tr>
@@ -944,6 +982,31 @@ const App = (function() {
         openModal(elements.priceModal);
     }
 
+    function openEditHoldingModal(holdingId) {
+        const holding = DataManager.getHoldingById(holdingId);
+        if (!holding) return;
+
+        elements.editHoldingId.value = holding.id;
+        elements.editStockDisplay.value = `${holding.stockName} (${holding.symbol})`;
+        elements.editQuantity.value = holding.quantity;
+        // Existing holdings include charges in totalInvested; reconstruct the
+        // editable per-share price so saving unchanged values preserves totals.
+        elements.editPrice.value = Math.max(0.01, (holding.totalInvested - (holding.totalCharges || 0)) / holding.quantity);
+        elements.editCharges.value = holding.totalCharges || 0;
+
+        // Allow reassigning the holding to any existing individual.
+        elements.editIndividual.innerHTML = '<option value="">Select individual</option>';
+        DataManager.getAllProfiles().forEach(profile => {
+            const option = document.createElement('option');
+            option.value = profile.id;
+            option.textContent = profile.name;
+            elements.editIndividual.appendChild(option);
+        });
+        elements.editIndividual.value = holding.individualId;
+
+        openModal(elements.editHoldingModal);
+    }
+
     function handlePriceSubmit(e) {
         e.preventDefault();
 
@@ -967,6 +1030,64 @@ const App = (function() {
             renderDashboard();
         } catch (error) {
             showToast('Error updating price: ' + error.message, 'error');
+        }
+    }
+
+    function handleEditHoldingSubmit(e) {
+        e.preventDefault();
+
+        const holdingId = elements.editHoldingId.value;
+        const individualId = elements.editIndividual.value;
+        const quantity = Number(elements.editQuantity.value);
+        const price = Number(elements.editPrice.value);
+        const charges = Number(elements.editCharges.value || 0);
+
+        const holding = holdingId ? DataManager.getHoldingById(holdingId) : null;
+        if (!holding) {
+            showToast('Holding no longer exists', 'error');
+            return;
+        }
+        if (!individualId || !DataManager.getProfileById(individualId)) {
+            showToast('Select a valid individual', 'error');
+            return;
+        }
+        // Moving the stock to someone who already holds it would create duplicates.
+        if (individualId !== holding.individualId &&
+            DataManager.getHoldingByIndividualAndSymbol(individualId, holding.symbol)) {
+            const owner = DataManager.getProfileById(individualId);
+            showToast(`${owner?.name || 'That individual'} already has a ${holding.symbol} holding`, 'error');
+            return;
+        }
+        if (!Number.isFinite(quantity) || quantity <= 0) {
+            showToast('Valid quantity is required', 'error');
+            return;
+        }
+        if (!Number.isFinite(price) || price <= 0) {
+            showToast('Valid price is required', 'error');
+            return;
+        }
+        if (!Number.isFinite(charges) || charges < 0) {
+            showToast('Charges must be zero or greater', 'error');
+            return;
+        }
+
+        try {
+            const updated = DataManager.updateHolding(holdingId, {
+                individualId,
+                quantity,
+                avgPrice: price,
+                totalInvested: quantity * price + charges,
+                totalCharges: charges
+            });
+            if (!updated) throw new Error('Holding could not be updated');
+
+            showToast('Holding updated successfully', 'success');
+            closeModal(elements.editHoldingModal);
+            renderHoldingsTable();
+            renderDashboard();
+            renderProfiles();
+        } catch (error) {
+            showToast('Error updating holding: ' + error.message, 'error');
         }
     }
 
