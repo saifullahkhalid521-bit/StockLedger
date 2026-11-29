@@ -116,8 +116,9 @@ const App = (function() {
             editHoldingCancelBtn: document.getElementById('edit-holding-cancel-btn'),
             editHoldingForm: document.getElementById('edit-holding-form'),
             editHoldingId: document.getElementById('edit-holding-id'),
-            editStockSymbol: document.getElementById('edit-stock-display'),
-            editStockDisplay: document.getElementById('edit-stock-display'),
+            editStockName: document.getElementById('edit-stock-name'),
+            editStockSymbol: document.getElementById('edit-stock-symbol'),
+            editStockDisplay: document.getElementById('edit-stock-name'),
             editQuantity: document.getElementById('edit-quantity'),
             editPrice: document.getElementById('edit-price'),
             editCharges: document.getElementById('edit-charges'),
@@ -885,8 +886,6 @@ const App = (function() {
         const holding = DataManager.getHoldingById(holdingId);
         if (!holding) return;
 
-        const profile = DataManager.getProfileById(holding.individualId);
-
         elements.sellHoldingId.value = holding.id;
         elements.sellIndividualId.value = holding.individualId;
         elements.sellStockSymbol.value = holding.symbol;
@@ -987,7 +986,8 @@ const App = (function() {
         if (!holding) return;
 
         elements.editHoldingId.value = holding.id;
-        elements.editStockDisplay.value = `${holding.stockName} (${holding.symbol})`;
+        elements.editStockName.value = holding.stockName;
+        elements.editStockSymbol.value = holding.symbol;
         elements.editQuantity.value = holding.quantity;
         // Existing holdings include charges in totalInvested; reconstruct the
         // editable per-share price so saving unchanged values preserves totals.
@@ -1041,6 +1041,8 @@ const App = (function() {
         const quantity = Number(elements.editQuantity.value);
         const price = Number(elements.editPrice.value);
         const charges = Number(elements.editCharges.value || 0);
+        const stockName = elements.editStockName.value.trim();
+        const stockSymbol = elements.editStockSymbol.value.trim().toUpperCase();
 
         const holding = holdingId ? DataManager.getHoldingById(holdingId) : null;
         if (!holding) {
@@ -1049,13 +1051,6 @@ const App = (function() {
         }
         if (!individualId || !DataManager.getProfileById(individualId)) {
             showToast('Select a valid individual', 'error');
-            return;
-        }
-        // Moving the stock to someone who already holds it would create duplicates.
-        if (individualId !== holding.individualId &&
-            DataManager.getHoldingByIndividualAndSymbol(individualId, holding.symbol)) {
-            const owner = DataManager.getProfileById(individualId);
-            showToast(`${owner?.name || 'That individual'} already has a ${holding.symbol} holding`, 'error');
             return;
         }
         if (!Number.isFinite(quantity) || quantity <= 0) {
@@ -1070,11 +1065,29 @@ const App = (function() {
             showToast('Charges must be zero or greater', 'error');
             return;
         }
+        if (!stockName) {
+            showToast('Stock name is required', 'error');
+            return;
+        }
+        if (!stockSymbol) {
+            showToast('Stock symbol is required', 'error');
+            return;
+        }
+        // A renamed/reassigned holding must not collide with another holding
+        // owned by the selected individual, but its own unchanged symbol is OK.
+        const symbolConflict = DataManager.getHoldingByIndividualAndSymbol(individualId, stockSymbol);
+        if (symbolConflict && symbolConflict.id !== holdingId) {
+            const owner = DataManager.getProfileById(individualId);
+            showToast(`${owner?.name || 'That individual'} already has a ${stockSymbol} holding`, 'error');
+            return;
+        }
 
         try {
             const updated = DataManager.updateHolding(holdingId, {
                 individualId,
                 quantity,
+                stockName,
+                symbol: stockSymbol,
                 avgPrice: price,
                 totalInvested: quantity * price + charges,
                 totalCharges: charges

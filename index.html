@@ -348,13 +348,19 @@
             </div>
             <form id="edit-holding-form" class="modal-body">
                 <input type="hidden" id="edit-holding-id">
-                <div class="form-group">
-                    <label for="edit-stock-display">Stock</label>
-                    <input type="text" id="edit-stock-display" readonly>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-stock-name">Stock Name *</label>
+                        <input type="text" id="edit-stock-name" required placeholder="Enter stock name">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-stock-symbol">Symbol *</label>
+                        <input type="text" id="edit-stock-symbol" required minlength="1" maxlength="10" placeholder="Enter symbol (e.g., AAPL)">
+                    </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="edit-individual">Individual</label>
+                        <label for="edit-individual">Individual *</label>
                         <select id="edit-individual" class="filter-select" required>
                             <option value="">Select individual</option>
                         </select>
