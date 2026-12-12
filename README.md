@@ -190,3 +190,4 @@ MIT License - Feel free to use and modify for personal use.
 ## Author
 
 Built by Saifullah Khalid as a learning project for vanilla JavaScript development.
+StockLedger is now deployed using GitHub Pages
