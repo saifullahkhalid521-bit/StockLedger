@@ -10,6 +10,7 @@ const App = (function() {
     // State
     let currentSection = 'dashboard';
     let confirmCallback = null;
+    let deferredInstallPrompt = null;
 
     // Inline SVG icons. These render without a CDN or icon font, so the action
     // buttons stay visible offline and when the Font Awesome request fails.
@@ -30,14 +31,21 @@ const App = (function() {
         loadInitialData();
         renderCurrentSection();
         setupDefaultDate();
+        initPwaFeatures();
     }
 
     // Cache DOM elements
     function cacheElements() {
         elements = {
             // Navigation
-            navLinks: document.querySelectorAll('.nav-link'),
+            navLinks: document.querySelectorAll('.nav-link[data-section]'),
             contentSections: document.querySelectorAll('.content-section'),
+            installAppNavItem: document.getElementById('install-app-nav-item'),
+            installAppButton: document.getElementById('install-app-btn'),
+            installHelpModal: document.getElementById('install-help-modal'),
+            installHelpClose: document.getElementById('install-help-close'),
+            installHelpDone: document.getElementById('install-help-done'),
+            offlineIndicator: document.getElementById('offline-indicator'),
 
             // Dashboard
             totalIndividuals: document.getElementById('total-individuals'),
@@ -206,6 +214,11 @@ const App = (function() {
         document.getElementById('import-data-btn').addEventListener('click', handleImportData);
         document.getElementById('export-csv-btn').addEventListener('click', handleExportCSV);
         document.getElementById('import-file-input').addEventListener('change', handleImportFile);
+
+        // PWA install and help controls
+        elements.installAppButton.addEventListener('click', handleInstallApp);
+        elements.installHelpClose.addEventListener('click', () => closeModal(elements.installHelpModal));
+        elements.installHelpDone.addEventListener('click', () => closeModal(elements.installHelpModal));
 
         // Filters
         elements.individualFilter.addEventListener('change', renderHoldingsTable);
@@ -686,6 +699,62 @@ const App = (function() {
 
     function closeAllModals() {
         document.querySelectorAll('.modal-overlay').forEach(modal => closeModal(modal));
+    }
+
+    // Progressive enhancement: install UI, network status, and offline shell caching.
+    function initPwaFeatures() {
+        if (elements.offlineIndicator) {
+            const updateOnlineStatus = () => {
+                elements.offlineIndicator.hidden = navigator.onLine;
+            };
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+            updateOnlineStatus();
+        }
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true;
+        const isIos = /iPad|iPhone|iPod/.test(window.navigator.userAgent) ||
+            (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+        if (elements.installAppNavItem) {
+            // iOS has no beforeinstallprompt event; other browsers reveal this
+            // control when they signal that installation is available.
+            elements.installAppNavItem.hidden = isStandalone || !isIos;
+        }
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            elements.installAppNavItem.hidden = false;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            elements.installAppNavItem.hidden = true;
+        });
+
+        if ('serviceWorker' in navigator && window.isSecureContext) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((error) => {
+                    console.warn('StockLedger: offline support could not be enabled.', error);
+                });
+            }, { once: true });
+        }
+    }
+
+    async function handleInstallApp() {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                elements.installAppNavItem.hidden = true;
+            }
+            deferredInstallPrompt = null;
+            return;
+        }
+
+        // iOS Safari does not expose beforeinstallprompt; show its manual steps.
+        openModal(elements.installHelpModal);
     }
 
     // Initialize the responsive navigation menu

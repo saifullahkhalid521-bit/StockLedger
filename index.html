@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage stock holdings, portfolios, transactions, and investment records privately on your device.">
+    <meta name="theme-color" content="#84A282">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="StockLedger">
     <title>StockLedger - Personal Stock Management</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,12 +20,14 @@
         <header class="header">
             <div class="header-content">
                 <h1 class="app-title">StockLedger</h1>
+                <p class="offline-indicator" id="offline-indicator" role="status" aria-live="polite" hidden>You are offline. Saved data is available; prices may be out of date.</p>
                 <nav class="main-nav" id="main-nav" aria-label="Main navigation">
                     <ul class="nav-list">
                         <li><a href="#dashboard" class="nav-link active" data-section="dashboard">Dashboard</a></li>
                         <li><a href="#profiles" class="nav-link" data-section="profiles">Individuals</a></li>
                         <li><a href="#holdings" class="nav-link" data-section="holdings">Holdings</a></li>
                         <li><a href="#transactions" class="nav-link" data-section="transactions">Transactions</a></li>
+                        <li id="install-app-nav-item" hidden><button class="nav-link" id="install-app-btn" type="button">Install App</button></li>
                     </ul>
                 </nav>
                 <button class="hamburger" id="hamburger" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false">
@@ -400,6 +410,27 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
                 <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="install-help-modal" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h3 id="install-help-title">Install StockLedger</h3>
+                <button type="button" class="modal-close" id="install-help-close" aria-label="Close install instructions">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>To install StockLedger on your iPhone or iPad:</p>
+                <ol class="install-steps">
+                    <li>Open this website in <strong>Safari</strong>.</li>
+                    <li>Tap the <strong>Share</strong> button.</li>
+                    <li>Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+                </ol>
+                <p class="install-note">Installation is available only from Safari on iOS/iPadOS. Your data stays in this browser on this device.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="install-help-done">Done</button>
             </div>
         </div>
     </div>
